@@ -1,0 +1,691 @@
+<title>Plant Parts Atlas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<style>
+/* Layout: steel header band with one big search field; results list; part sheet = photos left, procedure right. Part numbers are stamped yellow plant tags. */
+:root{
+  --bg:#EDF0F3; --surface:#FFFFFF; --sunk:#F5F7F9; --ink:#14202B; --muted:#5A6A7A; --line:#D2D9E0;
+  --steel:#1D3549; --steel-2:#28455E; --on-steel:#F2F5F8; --on-steel-muted:#A9BBCB;
+  --accent:#F5B800; --accent-ink:#1B1500;
+  --ok:#2C7A4B; --ok-bg:#E3F2E8; --warn:#9A5B00; --warn-bg:#FCF0D6; --danger:#B3342A; --danger-bg:#FBE5E2; --info:#2459B8; --info-bg:#E2EBFB;
+  --focus:#2F6FED;
+  --f-ui:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E151C; --surface:#16202A; --sunk:#111A22; --ink:#E5EBF0; --muted:#93A3B2; --line:#283542;
+  --steel:#0A1219; --steel-2:#15232F; --on-steel:#EEF2F6; --on-steel-muted:#8EA2B4;
+  --accent:#FFC419; --accent-ink:#1B1500;
+  --ok:#5CC487; --ok-bg:#15301F; --warn:#F0B44C; --warn-bg:#33270F; --danger:#F07A6E; --danger-bg:#3A1A17; --info:#7FA8F2; --info-bg:#172540;
+  --focus:#7FA8F2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E151C; --surface:#16202A; --sunk:#111A22; --ink:#E5EBF0; --muted:#93A3B2; --line:#283542;
+  --steel:#0A1219; --steel-2:#15232F; --on-steel:#EEF2F6; --on-steel-muted:#8EA2B4;
+  --accent:#FFC419; --accent-ink:#1B1500;
+  --ok:#5CC487; --ok-bg:#15301F; --warn:#F0B44C; --warn-bg:#33270F; --danger:#F07A6E; --danger-bg:#3A1A17; --info:#7FA8F2; --info-bg:#172540;
+  --focus:#7FA8F2; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:15px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--steel)}
+.wrap{max-width:1080px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0;line-height:1.3}
+.mono{font-family:var(--f-mono)}
+.muted{color:var(--muted)}
+
+/* header */
+.top{background:var(--steel);color:var(--on-steel);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;margin-inline-end:auto;text-decoration:none;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.brand-mark{width:30px;height:30px;border-radius:7px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-family:var(--f-mono);font-weight:600;font-size:13px}
+.brand small{display:block;font-weight:400;font-size:11.5px;color:var(--on-steel-muted);letter-spacing:.02em}
+.seg{display:inline-flex;border:1px solid var(--steel-2);background:var(--steel-2);border-radius:8px;padding:2px}
+.seg button{border:0;background:none;color:var(--on-steel-muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--on-steel);color:var(--steel)}
+.btn-top{border:1px solid var(--steel-2);background:var(--steel-2);color:var(--on-steel);border-radius:8px;padding:5px 12px;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn-top .count{background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:0 7px;font-size:11.5px;font-weight:700}
+
+/* search band */
+.band{background:var(--steel);color:var(--on-steel);padding-bottom:22px}
+.band h1{font-size:clamp(20px,3.2vw,28px);font-weight:700;padding-top:8px}
+.band p{margin:4px 0 14px;color:var(--on-steel-muted);font-size:14px}
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);color:var(--ink);border-radius:12px;padding:6px 6px 6px 14px;border:2px solid transparent}
+[dir="rtl"] .search{padding:6px 14px 6px 6px}
+.search:focus-within{border-color:var(--accent)}
+.search svg{flex:none;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:none;font-size:18px;padding:10px 0;outline:none}
+.search input::placeholder{color:var(--muted)}
+.search .clear{border:0;background:var(--sunk);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{border:1px solid var(--steel-2);background:var(--steel-2);color:var(--on-steel);border-radius:99px;padding:4px 12px;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chip b{font-family:var(--f-mono);font-weight:500;color:var(--on-steel-muted);font-size:12px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip[aria-pressed="true"] b{color:var(--accent-ink)}
+.recent{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12.5px;color:var(--on-steel-muted)}
+.recent button{border:0;background:none;color:var(--on-steel);font-family:var(--f-mono);font-size:12.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:2px 4px}
+
+main{padding-block:20px 60px}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.bar .title{font-weight:700;margin-inline-end:auto}
+select.inp,input.inp,textarea.inp{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.bar select.inp{width:auto;max-width:100%}
+
+/* tag */
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:var(--accent-ink);font-family:var(--f-mono);font-weight:600;border-radius:5px;padding:2px 8px;font-size:13.5px;letter-spacing:.03em;direction:ltr;white-space:nowrap}
+.tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent-ink);opacity:.55}
+.tag.lg{font-size:clamp(18px,3vw,24px);padding:6px 14px;border-radius:7px}
+.tag.lg::before{width:9px;height:9px}
+
+/* list */
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:10px;cursor:pointer;text-align:start;width:100%}
+.row:hover{border-color:var(--muted)}
+.thumb{width:64px;height:64px;border-radius:8px;background:var(--sunk);overflow:hidden;display:grid;place-items:center;color:var(--muted)}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.row .mid{min-width:0;display:grid;gap:3px}
+.row .name{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crumbs{font-size:13px;color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.crumbs .sep{opacity:.5}
+.task{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.t-inspect{background:var(--info-bg);color:var(--info)}
+.t-clean{background:var(--ok-bg);color:var(--ok)}
+.t-replace{background:var(--danger-bg);color:var(--danger)}
+.t-lubricate{background:var(--warn-bg);color:var(--warn)}
+.t-adjust{background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
+.sample{font-size:11px;border:1px dashed var(--muted);color:var(--muted);border-radius:5px;padding:0 6px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:28px 20px;text-align:center;color:var(--muted)}
+.empty h3{color:var(--ink);margin-bottom:6px;font-size:17px}
+
+/* detail */
+.back{border:0;background:none;color:var(--muted);cursor:pointer;padding:4px 0;display:inline-flex;gap:6px;align-items:center;margin-bottom:10px}
+.sheet{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+.photos{display:grid;gap:10px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 64px)}
+.ph-tabs{display:flex;gap:6px}
+.ph-tabs button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:5px 12px;font-size:13px;cursor:pointer}
+.ph-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.ph{aspect-ratio:4/3;max-width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;place-items:center;text-align:center;color:var(--muted);font-size:13px;padding:0}
+.ph img{width:100%;height:100%;object-fit:contain;background:#000}
+.ph .noimg{padding:20px;display:grid;gap:6px;justify-items:center}
+.info{display:grid;gap:16px;min-width:0}
+.head{display:grid;gap:8px}
+.head h2{font-size:clamp(20px,2.6vw,26px)}
+.head .en{color:var(--muted);font-size:14px;direction:ltr;text-align:start}
+[dir="rtl"] .head .en{text-align:end}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fact{background:var(--surface);padding:10px 12px;display:grid;gap:2px}
+.fact .k{font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+.fact .v{font-weight:500}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:grid;gap:8px}
+.block h3{font-size:15px;display:flex;gap:8px;align-items:center}
+.block p{margin:0}
+.dual{display:grid;gap:10px}
+.dual .en-side{direction:ltr;text-align:left;border-top:1px dashed var(--line);padding-top:10px;color:var(--muted)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--steel);color:var(--on-steel);display:grid;place-items:center;font-family:var(--f-mono);font-size:12.5px;font-weight:600}
+.steps li.done{color:var(--muted);text-decoration:line-through}
+.steps li.done::before{background:var(--ok);content:"✓"}
+.steps li{cursor:pointer}
+.safety{border:0;padding:0;background:repeating-linear-gradient(-45deg,var(--accent) 0 12px,var(--accent-ink) 12px 24px);border-radius:var(--r)}
+.safety > div{margin:5px;background:var(--surface);border-radius:7px;padding:12px 14px;display:grid;gap:6px}
+.safety h3{color:var(--ink)}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.tools li{background:var(--sunk);border:1px solid var(--line);border-radius:7px;padding:3px 10px;font-size:13.5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:500;display:inline-flex;gap:6px;align-items:center}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--steel);color:var(--on-steel);border-color:var(--steel)}
+.btn.accent{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.small{font-size:12.5px}
+
+/* dialog */
+dialog{border:0;border-radius:14px;padding:0;background:var(--surface);color:var(--ink);width:min(720px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+dialog::backdrop{background:rgba(8,14,20,.55)}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:1}
+.dlg-h h2{font-size:17px;margin-inline-end:auto}
+.dlg-b{padding:16px 18px;display:grid;gap:14px}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--surface)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:grid;gap:4px;min-width:0}
+.fld label{font-size:12.5px;color:var(--muted);font-weight:500}
+.fld .hint{font-size:11.5px;color:var(--muted)}
+.ltr{direction:ltr;text-align:left}
+.x{border:0;background:var(--sunk);border-radius:8px;width:32px;height:32px;cursor:pointer;color:var(--muted)}
+.code{background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--f-mono);font-size:12px;direction:ltr;text-align:left;overflow-x:auto;white-space:pre}
+.rep{border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:6px}
+.toast{position:fixed;inset-inline:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:50}
+.toast span{background:var(--ink);color:var(--surface);padding:8px 16px;border-radius:99px;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.status{font-size:13px;color:var(--muted);padding:6px 0}
+
+@media (max-width:760px){
+  .sheet{grid-template-columns:1fr}
+  .photos{position:static}
+  .grid2{grid-template-columns:1fr}
+  .row{grid-template-columns:52px 1fr;gap:10px}
+  .thumb{width:52px;height:52px}
+  .row .task{grid-column:2;justify-self:start}
+  .brand small{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <button class="brand" id="brand" type="button">
+      <span class="brand-mark">PA</span>
+      <span><span data-t="appName"></span><small data-t="appSub"></small></span>
+    </button>
+    <div class="seg" role="group" aria-label="Language">
+      <button type="button" data-lang="ar">ع</button>
+      <button type="button" data-lang="both">ع+EN</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+    <button class="btn-top" id="btnReports" type="button" hidden><span data-t="reports"></span><span class="count" id="repCount">0</span></button>
+    <button class="btn-top" id="btnImport" type="button" hidden data-t="import"></button>
+    <button class="btn-top" id="btnAdd" type="button" hidden data-t="addPart"></button>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h1 data-t="heroTitle"></h1>
+    <p data-t="heroSub"></p>
+    <label class="search" for="q">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" autocomplete="off" enterkeyhint="search" spellcheck="false">
+      <button class="clear" id="qClear" type="button" hidden data-t="clear"></button>
+    </label>
+    <div class="chips" id="areas"></div>
+    <div class="recent" id="recent" hidden></div>
+  </div>
+</section>
+
+<main class="wrap">
+  <div id="viewList">
+    <div class="bar">
+      <span class="title" id="resTitle"></span>
+      <select class="inp" id="fEquip" aria-label="Equipment"></select>
+      <select class="inp" id="fTask" aria-label="Task"></select>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="list" id="list"></div>
+  </div>
+  <div id="viewPart" hidden></div>
+</main>
+
+<dialog id="dlgEdit"><form id="fEdit" method="dialog">
+  <div class="dlg-h"><h2 id="editTitle"></h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-b">
+    <div class="grid2">
+      <div class="fld"><label for="e_partNo" data-t="fPartNo"></label><input class="inp ltr mono" id="e_partNo" required placeholder="LDL4-CV02-BRG-014"></div>
+      <div class="fld"><label for="e_task" data-t="fTask"></label><select class="inp" id="e_task"></select></div>
+      <div class="fld"><label for="e_area" data-t="fArea"></label><input class="inp" id="e_area" list="dlAreas" required placeholder="LDL4"></div>
+      <div class="fld"><label for="e_equipment" data-t="fEquip"></label><input class="inp" id="e_equipment" list="dlEquip" required></div>
+      <div class="fld"><label for="e_nameAr" data-t="fNameAr"></label><input class="inp" id="e_nameAr" dir="rtl"></div>
+      <div class="fld"><label for="e_nameEn" data-t="fNameEn"></label><input class="inp ltr" id="e_nameEn"></div>
+      <div class="fld"><label for="e_locAr" data-t="fLocAr"></label><textarea class="inp" id="e_locAr" rows="2" dir="rtl"></textarea></div>
+      <div class="fld"><label for="e_locEn" data-t="fLocEn"></label><textarea class="inp ltr" id="e_locEn" rows="2"></textarea></div>
+      <div class="fld"><label for="e_stepsAr" data-t="fStepsAr"></label><textarea class="inp" id="e_stepsAr" rows="5" dir="rtl"></textarea><span class="hint" data-t="hintLines"></span></div>
+      <div class="fld"><label for="e_stepsEn" data-t="fStepsEn"></label><textarea class="inp ltr" id="e_stepsEn" rows="5"></textarea><span class="hint" data-t="hintLines"></span></div>
+      <div class="fld"><label for="e_acceptAr" data-t="fAcceptAr"></label><textarea class="inp" id="e_acceptAr" rows="2" dir="rtl"></textarea></div>
+      <div class="fld"><label for="e_acceptEn" data-t="fAcceptEn"></label><textarea class="inp ltr" id="e_acceptEn" rows="2"></textarea></div>
+      <div class="fld"><label for="e_safetyAr" data-t="fSafetyAr"></label><textarea class="inp" id="e_safetyAr" rows="2" dir="rtl"></textarea></div>
+      <div class="fld"><label for="e_safetyEn" data-t="fSafetyEn"></label><textarea class="inp ltr" id="e_safetyEn" rows="2"></textarea></div>
+      <div class="fld"><label for="e_tools" data-t="fTools"></label><textarea class="inp ltr" id="e_tools" rows="3"></textarea><span class="hint" data-t="hintLines"></span></div>
+      <div class="fld"><label for="e_freq" data-t="fFreq"></label><input class="inp" id="e_freq" placeholder="Weekly / أسبوعي"><label for="e_mins" data-t="fMins" style="margin-top:8px"></label><input class="inp ltr" id="e_mins" type="number" min="0" step="1"></div>
+    </div>
+    <div class="grid2" id="photoFields">
+      <div class="fld"><label for="e_photo" data-t="fPhoto"></label><input class="inp" id="e_photo" type="file" accept="image/*"><span class="hint" id="e_photoCur"></span></div>
+      <div class="fld"><label for="e_locPhoto" data-t="fLocPhoto"></label><input class="inp" id="e_locPhoto" type="file" accept="image/*"><span class="hint" id="e_locPhotoCur"></span></div>
+    </div>
+    <p class="small muted" id="noAssets" hidden data-t="noAssets"></p>
+    <p class="small" id="editErr" style="color:var(--danger)" hidden></p>
+  </div>
+  <div class="dlg-f">
+    <button class="btn danger" type="button" id="btnDelete" hidden data-t="delete"></button>
+    <span style="margin-inline-end:auto"></span>
+    <button class="btn" type="button" data-close data-t="cancel"></button>
+    <button class="btn primary" type="submit" id="btnSave" data-t="save"></button>
+  </div>
+</form></dialog>
+
+<dialog id="dlgImport"><div>
+  <div class="dlg-h"><h2 data-t="import"></h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-b">
+    <p class="small muted" style="margin:0" data-t="importHelp"></p>
+    <div class="code" id="csvHeader"></div>
+    <div class="actions"><button class="btn" type="button" id="btnCopyHeader" data-t="copyHeader"></button></div>
+    <div class="fld"><label for="csvFile" data-t="csvFile"></label><input class="inp" id="csvFile" type="file" accept=".csv,text/csv"></div>
+    <div class="fld"><label for="csvText" data-t="csvPaste"></label><textarea class="inp ltr mono" id="csvText" rows="7"></textarea></div>
+    <p class="status" id="importStatus"></p>
+  </div>
+  <div class="dlg-f"><button class="btn" type="button" data-close data-t="cancel"></button><button class="btn primary" type="button" id="btnRunImport" data-t="runImport"></button></div>
+</div></dialog>
+
+<dialog id="dlgReport"><form id="fReport" method="dialog">
+  <div class="dlg-h"><h2 data-t="reportTitle"></h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-b">
+    <p class="small muted" style="margin:0" id="reportFor"></p>
+    <div class="fld"><label for="r_kind" data-t="reportKind"></label><select class="inp" id="r_kind"></select></div>
+    <div class="fld"><label for="r_text" data-t="reportText"></label><textarea class="inp" id="r_text" rows="4" required></textarea></div>
+    <p class="small" id="reportErr" style="color:var(--danger)" hidden></p>
+  </div>
+  <div class="dlg-f"><button class="btn" type="button" data-close data-t="cancel"></button><button class="btn accent" type="submit" data-t="send"></button></div>
+</form></dialog>
+
+<dialog id="dlgReports"><div>
+  <div class="dlg-h"><h2 data-t="reports"></h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+  <div class="dlg-b" id="reportsBody"></div>
+</div></dialog>
+
+<datalist id="dlAreas"></datalist><datalist id="dlEquip"></datalist>
+<div class="toast" id="toast" hidden><span></span></div>
+
+<script>
+(() => {
+const T = {
+  appName:{ar:"أطلس القطع",en:"Parts Atlas"},
+  appSub:{ar:"دليل الصيانة للمشغّلين",en:"Operator maintenance guide"},
+  heroTitle:{ar:"ابحث برقم القطعة",en:"Search by part number"},
+  heroSub:{ar:"اكتب الرقم كما هو في ورقة العمل، أو جزءاً منه، أو اسم المعدّة.",en:"Type the number from your work order, part of it, or the equipment name."},
+  placeholder:{ar:"مثال: LDL4-CV02-BRG-014",en:"e.g. LDL4-CV02-BRG-014"},
+  clear:{ar:"مسح",en:"Clear"},
+  allAreas:{ar:"كل المناطق",en:"All areas"},
+  allEquip:{ar:"كل المعدات",en:"All equipment"},
+  allTasks:{ar:"كل المهام",en:"All tasks"},
+  results:{ar:"نتيجة",en:"results"},
+  partsIn:{ar:"قطعة",en:"parts"},
+  recent:{ar:"آخر بحث:",en:"Recent:"},
+  back:{ar:"رجوع للنتائج",en:"Back to results"},
+  where:{ar:"وين مكانها",en:"Where it is"},
+  steps:{ar:"خطوات العمل",en:"Procedure"},
+  stepsTip:{ar:"اضغط على الخطوة لتعليمها كمنجزة",en:"Tap a step to tick it off"},
+  accept:{ar:"معيار القبول",en:"Pass criteria"},
+  safety:{ar:"السلامة قبل البدء",en:"Safety first"},
+  tools:{ar:"العدّة المطلوبة",en:"Required tools"},
+  area:{ar:"المنطقة",en:"Area"}, equipment:{ar:"المعدّة",en:"Equipment"}, task:{ar:"المهمة",en:"Task"}, freq:{ar:"التكرار",en:"Frequency"}, mins:{ar:"الوقت التقريبي",en:"Est. time"}, minUnit:{ar:"دقيقة",en:"min"},
+  partPhoto:{ar:"صورة القطعة",en:"Part photo"}, locPhoto:{ar:"صورة الموقع",en:"Location photo"},
+  noPhoto:{ar:"لا توجد صورة بعد",en:"No photo yet"}, noPhotoHint:{ar:"المشرف يقدر يضيفها من زر تعديل",en:"A supervisor can add one with Edit"},
+  copyLink:{ar:"نسخ رقم القطعة",en:"Copy part number"}, copied:{ar:"تم النسخ",en:"Copied"},
+  report:{ar:"بلّغ عن خطأ أو نقص",en:"Report a problem"},
+  edit:{ar:"تعديل",en:"Edit"},
+  updated:{ar:"آخر تحديث",en:"Updated"},
+  sampleTag:{ar:"مثال",en:"Example"},
+  noResultsT:{ar:"ما لقينا قطعة بهذا الرقم",en:"No part matches that number"},
+  noResults:{ar:"تأكد من الرقم في ورقة العمل، أو جرّب جزءاً منه فقط (مثلاً آخر 3 أرقام). إذا القطعة غير موجودة بلّغ المشرف لإضافتها.",en:"Check the number on the work order, or try just part of it (e.g. the last 3 digits). If the part is missing, ask your supervisor to add it."},
+  emptyT:{ar:"لا توجد قطع مسجلة بعد",en:"No parts yet"},
+  empty:{ar:"المشرف يضيف القطع من زر «إضافة قطعة» أو يستورد ملف CSV كامل دفعة وحدة.",en:"A supervisor adds parts with “Add part”, or imports a whole CSV file at once."},
+  loading:{ar:"جاري تحميل القطع…",en:"Loading parts…"},
+  slow:{ar:"التحميل متأخر. تأكد من الاتصال، والبيانات بتظهر أول ما يرجع.",en:"Loading is slow. Check your connection; data will appear once it is back."},
+  signedOut:{ar:"سجّل الدخول لحسابك لعرض القطع.",en:"Sign in to see the parts."},
+  addPart:{ar:"+ إضافة قطعة",en:"+ Add part"}, editPart:{ar:"تعديل قطعة",en:"Edit part"},
+  import:{ar:"استيراد CSV",en:"Import CSV"},
+  reports:{ar:"البلاغات",en:"Reports"},
+  fPartNo:{ar:"رقم القطعة",en:"Part number"}, fTask:{ar:"نوع المهمة",en:"Task type"}, fArea:{ar:"المنطقة",en:"Area"}, fEquip:{ar:"المعدّة",en:"Equipment"},
+  fNameAr:{ar:"اسم القطعة (عربي)",en:"Part name (Arabic)"}, fNameEn:{ar:"اسم القطعة (إنجليزي)",en:"Part name (English)"},
+  fLocAr:{ar:"وصف المكان (عربي)",en:"Location (Arabic)"}, fLocEn:{ar:"وصف المكان (إنجليزي)",en:"Location (English)"},
+  fStepsAr:{ar:"الخطوات (عربي)",en:"Steps (Arabic)"}, fStepsEn:{ar:"الخطوات (إنجليزي)",en:"Steps (English)"},
+  fAcceptAr:{ar:"معيار القبول (عربي)",en:"Pass criteria (Arabic)"}, fAcceptEn:{ar:"معيار القبول (إنجليزي)",en:"Pass criteria (English)"},
+  fSafetyAr:{ar:"السلامة (عربي)",en:"Safety (Arabic)"}, fSafetyEn:{ar:"السلامة (إنجليزي)",en:"Safety (English)"},
+  fTools:{ar:"العدّة",en:"Tools"}, fFreq:{ar:"التكرار",en:"Frequency"}, fMins:{ar:"الوقت التقريبي بالدقائق",en:"Estimated minutes"},
+  fPhoto:{ar:"صورة القطعة",en:"Part photo"}, fLocPhoto:{ar:"صورة الموقع داخل المعدّة",en:"Location photo"},
+  hintLines:{ar:"كل سطر = عنصر واحد",en:"One item per line"},
+  hasPhoto:{ar:"توجد صورة حالية؛ اختر ملفاً لاستبدالها",en:"A photo exists; choose a file to replace it"},
+  noAssets:{ar:"رفع الصور متاح للمحرّرين فقط.",en:"Photo upload is available to editors only."},
+  save:{ar:"حفظ",en:"Save"}, cancel:{ar:"إلغاء",en:"Cancel"}, delete:{ar:"حذف القطعة",en:"Delete part"}, confirmDelete:{ar:"اضغط مرة ثانية للتأكيد",en:"Press again to confirm"},
+  saved:{ar:"تم الحفظ",en:"Saved"}, deleted:{ar:"تم الحذف",en:"Deleted"},
+  errRequired:{ar:"رقم القطعة والمنطقة والمعدّة مطلوبة.",en:"Part number, area and equipment are required."},
+  errSave:{ar:"ما تم الحفظ. تأكد أن عندك صلاحية تعديل وحاول مرة ثانية.",en:"Not saved. Check that you have edit access and try again."},
+  errUpload:{ar:"فشل رفع الصورة. استخدم JPG أو PNG أقل من 20 ميجا.",en:"Photo upload failed. Use a JPG or PNG under 20 MB."},
+  importHelp:{ar:"أول سطر لازم يكون العناوين التالية بالضبط. افصل الخطوات بعلامة | والعدّة بعلامة ; . القطع الموجودة بنفس الرقم تتحدّث.",en:"The first row must be exactly these headers. Separate steps with | and tools with ; . Existing parts with the same number are updated."},
+  copyHeader:{ar:"نسخ العناوين",en:"Copy headers"}, csvFile:{ar:"اختر ملف CSV",en:"Choose a CSV file"}, csvPaste:{ar:"أو الصق المحتوى هنا",en:"Or paste the content here"},
+  runImport:{ar:"استيراد",en:"Import"}, importing:{ar:"جاري الاستيراد",en:"Importing"}, importDone:{ar:"تم استيراد",en:"Imported"}, importBad:{ar:"العناوين ناقصة. لازم يكون فيها على الأقل: partNo, area, equipment",en:"Missing headers. At least partNo, area, equipment are required"},
+  reportTitle:{ar:"بلاغ عن معلومات القطعة",en:"Report about this part"},
+  reportKind:{ar:"نوع المشكلة",en:"Problem type"}, reportText:{ar:"اكتب التفاصيل",en:"Details"},
+  send:{ar:"إرسال",en:"Send"}, sent:{ar:"وصل البلاغ للمشرف، شكراً",en:"Sent to your supervisor. Thanks"},
+  errReport:{ar:"ما تم الإرسال. حسابك لا يملك صلاحية المشاركة؛ كلّم المشرف.",en:"Not sent. Your account can't submit; ask your supervisor for Contributor access."},
+  noReports:{ar:"لا توجد بلاغات مفتوحة.",en:"No open reports."}, resolve:{ar:"تم الحل",en:"Resolved"},
+};
+const TASKS = {inspect:{ar:"فحص",en:"Inspect"},clean:{ar:"تنظيف",en:"Clean"},replace:{ar:"تغيير",en:"Replace"},lubricate:{ar:"تشحيم",en:"Lubricate"},adjust:{ar:"ضبط",en:"Adjust"}};
+const KINDS = {wrongLoc:{ar:"المكان غير صحيح",en:"Wrong location"},badPhoto:{ar:"الصورة خاطئة أو غير واضحة",en:"Wrong or unclear photo"},steps:{ar:"الخطوات ناقصة أو خاطئة",en:"Steps missing or wrong"},tools:{ar:"العدّة غير صحيحة",en:"Wrong tools"},other:{ar:"شيء آخر",en:"Other"}};
+const CSV_COLS = ["partNo","area","equipment","task","nameAr","nameEn","locAr","locEn","stepsAr","stepsEn","acceptAr","acceptEn","safetyAr","safetyEn","tools","freq","mins"];
+
+const S = {lang:"ar", parts:new Map(), area:"all", equip:"all", task:"all", q:"", photoTab:"part", done:new Set(), db:null, assets:null, user:null, canEdit:false, uid:null, reports:[], editing:null, delArmed:false};
+const $ = id => document.getElementById(id);
+const ui = () => S.lang === "en" ? "en" : "ar";
+const t = k => (T[k] ? T[k][ui()] : k);
+const pick = (p, base) => { const ar = p[base+"Ar"], en = p[base+"En"]; return ui()==="en" ? (en||ar||"") : (ar||en||""); };
+const pickList = (p, base) => { const ar = p[base+"Ar"]||[], en = p[base+"En"]||[]; return ui()==="en" ? (en.length?en:ar) : (ar.length?ar:en); };
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = { get(k){ try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch(e){} } };
+const docId = pn => String(pn).trim().toUpperCase().replace(/[^A-Z0-9-]+/g,"-").replace(/^-+|-+$/g,"").slice(0,120);
+const blob = id => id ? "/_blob/" + id : "";
+function norm(s){
+  return String(s ?? "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+    .replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toUpperCase().replace(/[^A-Z0-9؀-ۿ]+/g,"");
+}
+function toast(msg){ const el=$("toast"); el.firstElementChild.textContent=msg; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,2200); }
+
+/* ---------- language ---------- */
+function applyLang(){
+  document.documentElement.lang = ui(); document.documentElement.dir = ui()==="ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang===S.lang)));
+  $("q").placeholder = t("placeholder");
+  $("e_task").innerHTML = Object.keys(TASKS).map(k=>`<option value="${k}">${esc(TASKS[k][ui()])}</option>`).join("");
+  $("r_kind").innerHTML = Object.keys(KINDS).map(k=>`<option value="${k}">${esc(KINDS[k][ui()])}</option>`).join("");
+  render();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { S.lang=b.dataset.lang; store.set("pa.lang",S.lang); applyLang(); }));
+
+/* ---------- search ---------- */
+function score(p, nq){
+  if(!nq) return 1;
+  const pn = norm(p.partNo);
+  if(pn===nq) return 1000;
+  if(pn.startsWith(nq)) return 800;
+  if(pn.endsWith(nq)) return 700;
+  if(pn.includes(nq)) return 600;
+  const eq = norm(p.equipment);
+  if(eq.includes(nq)) return 300;
+  const hay = norm([p.nameAr,p.nameEn,p.area,p.locAr,p.locEn,(p.tools||[]).join(" ")].join(" "));
+  if(hay.includes(nq)) return 100;
+  return 0;
+}
+function filtered(){
+  const nq = norm(S.q);
+  const out = [];
+  for(const p of S.parts.values()){
+    if(S.area!=="all" && p.area!==S.area) continue;
+    if(S.equip!=="all" && p.equipment!==S.equip) continue;
+    if(S.task!=="all" && p.task!==S.task) continue;
+    const s = score(p, nq); if(s>0) out.push([s,p]);
+  }
+  out.sort((a,b)=> b[0]-a[0] || String(a[1].partNo).localeCompare(String(b[1].partNo)));
+  return out.map(x=>x[1]);
+}
+let qTimer;
+$("q").addEventListener("input", e => { S.q=e.target.value; $("qClear").hidden=!S.q; if(location.hash) location.hash=""; renderList(); clearTimeout(qTimer); qTimer=setTimeout(rememberQuery,1500); });
+$("q").addEventListener("keydown", e => { if(e.key==="Enter"){ const r=filtered(); rememberQuery(); if(r.length===1 || (r[0] && norm(r[0].partNo)===norm(S.q))) openPart(docId(r[0].partNo)); } });
+$("qClear").addEventListener("click", () => { S.q=""; $("q").value=""; $("qClear").hidden=true; $("q").focus(); renderList(); });
+function rememberQuery(){ const q=S.q.trim(); if(q.length<3) return; let r=store.get("pa.recent")||[]; r=[q,...r.filter(x=>x!==q)].slice(0,5); store.set("pa.recent",r); renderRecent(); }
+function renderRecent(){
+  const r = store.get("pa.recent")||[]; const el=$("recent"); el.hidden=!r.length; if(!r.length) return;
+  el.innerHTML = `<span>${esc(t("recent"))}</span>` + r.map(x=>`<button type="button">${esc(x)}</button>`).join("");
+  el.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{ S.q=b.textContent; $("q").value=S.q; $("qClear").hidden=false; location.hash=""; renderList(); }));
+}
+
+/* ---------- render ---------- */
+function taskChip(k){ return k && TASKS[k] ? `<span class="task t-${k}">${esc(TASKS[k][ui()])}</span>` : ""; }
+function renderAreas(){
+  const counts = {}; for(const p of S.parts.values()) counts[p.area]=(counts[p.area]||0)+1;
+  const areas = Object.keys(counts).sort();
+  $("areas").innerHTML = [`<button type="button" class="chip" data-a="all" aria-pressed="${S.area==="all"}">${esc(t("allAreas"))} <b>${S.parts.size}</b></button>`]
+    .concat(areas.map(a=>`<button type="button" class="chip" data-a="${esc(a)}" aria-pressed="${S.area===a}">${esc(a)} <b>${counts[a]}</b></button>`)).join("");
+  $("areas").querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{ S.area=b.dataset.a; S.equip="all"; location.hash=""; render(); }));
+  $("dlAreas").innerHTML = areas.map(a=>`<option value="${esc(a)}">`).join("");
+  const eqs = [...new Set([...S.parts.values()].filter(p=>S.area==="all"||p.area===S.area).map(p=>p.equipment))].sort();
+  $("fEquip").innerHTML = `<option value="all">${esc(t("allEquip"))}</option>` + eqs.map(e=>`<option ${S.equip===e?"selected":""}>${esc(e)}</option>`).join("");
+  $("fTask").innerHTML = `<option value="all">${esc(t("allTasks"))}</option>` + Object.keys(TASKS).map(k=>`<option value="${k}" ${S.task===k?"selected":""}>${esc(TASKS[k][ui()])}</option>`).join("");
+  $("dlEquip").innerHTML = [...new Set([...S.parts.values()].map(p=>p.equipment))].sort().map(e=>`<option value="${esc(e)}">`).join("");
+}
+$("fEquip").addEventListener("change",e=>{S.equip=e.target.value;renderList();});
+$("fTask").addEventListener("change",e=>{S.task=e.target.value;renderList();});
+
+function renderList(){
+  const list=$("list");
+  if(S.state!=="ready"){ list.innerHTML=""; return; }
+  if(!S.parts.size){ list.innerHTML=`<div class="empty"><h3>${esc(t("emptyT"))}</h3><p>${esc(t("empty"))}</p></div>`; $("resTitle").textContent=""; return; }
+  const rows = filtered();
+  $("resTitle").textContent = `${rows.length} ${S.q ? t("results") : t("partsIn")}`;
+  if(!rows.length){ list.innerHTML=`<div class="empty"><h3>${esc(t("noResultsT"))}</h3><p>${esc(t("noResults"))}</p></div>`; return; }
+  list.innerHTML = rows.slice(0,200).map(p=>{
+    const id=docId(p.partNo);
+    return `<button type="button" class="row" data-id="${esc(id)}">
+      <span class="thumb">${p.photo?`<img src="${esc(blob(p.photo))}" alt="" loading="lazy">`:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>`}</span>
+      <span class="mid">
+        <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="tag">${esc(p.partNo)}</span>${p.sample?`<span class="sample">${esc(t("sampleTag"))}</span>`:""}</span>
+        <span class="name">${esc(pick(p,"name")||p.partNo)}</span>
+        <span class="crumbs"><span>${esc(p.area)}</span><span class="sep">›</span><span>${esc(p.equipment)}</span></span>
+      </span>
+      ${taskChip(p.task)}
+    </button>`;
+  }).join("");
+  list.querySelectorAll(".row").forEach(r=>r.addEventListener("click",()=>openPart(r.dataset.id)));
+}
+
+function dual(p, base, asList){
+  const both = S.lang==="both";
+  const fmt = arr => asList ? `<ol class="steps">${arr.map((s,i)=>`<li data-i="${i}">${esc(s)}</li>`).join("")}</ol>` : `<p>${esc(arr)}</p>`;
+  if(!both){ const v = asList ? pickList(p,base) : pick(p,base); return (asList? v.length : v) ? fmt(v) : ""; }
+  const ar = asList ? (p[base+"Ar"]||[]) : (p[base+"Ar"]||""), en = asList ? (p[base+"En"]||[]) : (p[base+"En"]||"");
+  const has = v => asList ? v.length : v;
+  if(!has(ar) && !has(en)) return "";
+  return `<div class="dual">${has(ar)?`<div dir="rtl">${fmt(ar)}</div>`:""}${has(en)?`<div class="en-side">${asList?`<ol class="steps">${en.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:`<p>${esc(en)}</p>`}</div>`:""}</div>`;
+}
+function photoBox(id){
+  return id ? `<img src="${esc(blob(id))}" alt="">` :
+    `<div class="noimg"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-8 7"/></svg><strong>${esc(t("noPhoto"))}</strong><span>${esc(t("noPhotoHint"))}</span></div>`;
+}
+function renderPart(){
+  const id = location.hash.replace(/^#p-/,""); const p = S.parts.get(id); const v=$("viewPart");
+  if(!p){ v.innerHTML = S.state==="ready" ? `<button class="back" type="button" id="bk">← ${esc(t("back"))}</button><div class="empty"><h3>${esc(t("noResultsT"))}</h3></div>` : `<div class="status">${esc(t("loading"))}</div>`; const b=$("bk"); if(b) b.onclick=goList; return; }
+  const name = pick(p,"name") || p.partNo, nameEn = S.lang==="both" && p.nameEn && p.nameAr ? p.nameEn : "";
+  const tools = p.tools||[];
+  const ph = S.photoTab==="loc" ? p.locPhoto : p.photo;
+  const upd = p.updatedAt ? new Date(p.updatedAt).toLocaleDateString(ui()==="ar"?"ar-SA-u-nu-latn":"en-GB",{year:"numeric",month:"short",day:"numeric"}) : "";
+  v.innerHTML = `
+  <button class="back" type="button" id="bk">${ui()==="ar"?"→":"←"} ${esc(t("back"))}</button>
+  <div class="sheet">
+    <div class="photos">
+      <div class="ph-tabs"><button type="button" data-ph="part" aria-pressed="${S.photoTab!=="loc"}">${esc(t("partPhoto"))}</button><button type="button" data-ph="loc" aria-pressed="${S.photoTab==="loc"}">${esc(t("locPhoto"))}</button></div>
+      <div class="ph">${photoBox(ph)}</div>
+    </div>
+    <div class="info">
+      <div class="head">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="tag lg">${esc(p.partNo)}</span>${taskChip(p.task)}${p.sample?`<span class="sample">${esc(t("sampleTag"))}</span>`:""}</div>
+        <h2>${esc(name)}</h2>${nameEn?`<div class="en">${esc(nameEn)}</div>`:""}
+        <div class="crumbs"><span>${esc(p.area)}</span><span class="sep">›</span><span>${esc(p.equipment)}</span></div>
+      </div>
+      <div class="facts">
+        <div class="fact"><span class="k">${esc(t("area"))}</span><span class="v">${esc(p.area)}</span></div>
+        <div class="fact"><span class="k">${esc(t("equipment"))}</span><span class="v">${esc(p.equipment)}</span></div>
+        ${p.freq?`<div class="fact"><span class="k">${esc(t("freq"))}</span><span class="v">${esc(p.freq)}</span></div>`:""}
+        ${p.mins?`<div class="fact"><span class="k">${esc(t("mins"))}</span><span class="v">${esc(p.mins)} ${esc(t("minUnit"))}</span></div>`:""}
+      </div>
+      ${(p.locAr||p.locEn)?`<section class="block"><h3>📍 ${esc(t("where"))}</h3>${dual(p,"loc")}</section>`:""}
+      ${(p.safetyAr||p.safetyEn)?`<section class="block safety"><div><h3>⚠ ${esc(t("safety"))}</h3>${dual(p,"safety")}</div></section>`:""}
+      ${tools.length?`<section class="block"><h3>${esc(t("tools"))}</h3><ul class="tools">${tools.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>`:""}
+      ${((p.stepsAr||[]).length||(p.stepsEn||[]).length)?`<section class="block"><h3>${esc(t("steps"))}</h3><span class="small muted">${esc(t("stepsTip"))}</span>${dual(p,"steps",true)}</section>`:""}
+      ${(p.acceptAr||p.acceptEn)?`<section class="block"><h3>✓ ${esc(t("accept"))}</h3>${dual(p,"accept")}</section>`:""}
+      <div class="actions">
+        <button class="btn" type="button" id="bCopy">${esc(t("copyLink"))}</button>
+        ${S.db?`<button class="btn accent" type="button" id="bReport">${esc(t("report"))}</button>`:""}
+        ${S.canEdit?`<button class="btn primary" type="button" id="bEdit">${esc(t("edit"))}</button>`:""}
+      </div>
+      ${upd?`<span class="small muted">${esc(t("updated"))}: ${esc(upd)}</span>`:""}
+    </div>
+  </div>`;
+  $("bk").onclick = goList;
+  v.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>{S.photoTab=b.dataset.ph;renderPart();});
+  v.querySelectorAll(".steps li[data-i]").forEach(li=>{ const key=id+":"+li.dataset.i; if(S.done.has(key)) li.classList.add("done"); li.onclick=()=>{ S.done.has(key)?S.done.delete(key):S.done.add(key); li.classList.toggle("done"); }; });
+  $("bCopy").onclick = async () => { try{ await navigator.clipboard.writeText(p.partNo); toast(t("copied")); }catch(e){ const r=document.createRange(); r.selectNodeContents(v.querySelector(".tag.lg")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); } };
+  if($("bReport")) $("bReport").onclick = () => openReport(p);
+  if($("bEdit")) $("bEdit").onclick = () => openEdit(p);
+}
+function openPart(id){ S.photoTab="part"; location.hash = "p-"+id; }
+function goList(){ location.hash=""; }
+function render(){
+  renderAreas(); renderRecent();
+  const onPart = location.hash.startsWith("#p-");
+  $("viewList").hidden = onPart; $("viewPart").hidden = !onPart;
+  if(onPart){ renderPart(); window.scrollTo(0,0); } else renderList();
+}
+window.addEventListener("hashchange", render);
+$("brand").onclick = () => { S.q=""; $("q").value=""; $("qClear").hidden=true; S.area="all"; S.equip="all"; S.task="all"; goList(); render(); };
+
+/* ---------- dialogs ---------- */
+document.querySelectorAll("dialog [data-close]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+const lines = s => String(s||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+
+function openEdit(p){
+  S.editing = p ? docId(p.partNo) : null; S.delArmed=false;
+  $("editTitle").textContent = p ? t("editPart") : t("addPart").replace("+ ","");
+  const f = (k,v) => $("e_"+k).value = v ?? "";
+  f("partNo",p?.partNo); f("task",p?.task||"inspect"); f("area",p?.area||(S.area!=="all"?S.area:"")); f("equipment",p?.equipment||(S.equip!=="all"?S.equip:""));
+  ["nameAr","nameEn","locAr","locEn","acceptAr","acceptEn","safetyAr","safetyEn","freq","mins"].forEach(k=>f(k,p?.[k]));
+  f("stepsAr",(p?.stepsAr||[]).join("\n")); f("stepsEn",(p?.stepsEn||[]).join("\n")); f("tools",(p?.tools||[]).join("\n"));
+  $("e_photo").value=""; $("e_locPhoto").value="";
+  $("e_photoCur").textContent = p?.photo ? t("hasPhoto") : ""; $("e_locPhotoCur").textContent = p?.locPhoto ? t("hasPhoto") : "";
+  $("photoFields").hidden = !S.assets; $("noAssets").hidden = !!S.assets;
+  $("btnDelete").hidden = !p; $("btnDelete").textContent = t("delete");
+  $("editErr").hidden = true; $("btnSave").disabled=false;
+  $("dlgEdit").showModal();
+}
+async function upload(input){
+  const file = input.files && input.files[0]; if(!file || !S.assets) return null;
+  const r = await S.assets.upload(file); return r.id;
+}
+$("fEdit").addEventListener("submit", async e => {
+  e.preventDefault();
+  const g = k => $("e_"+k).value.trim();
+  const partNo = g("partNo"), area = g("area"), equipment = g("equipment");
+  const err = $("editErr");
+  if(!partNo || !area || !equipment || !docId(partNo)){ err.textContent=t("errRequired"); err.hidden=false; return; }
+  $("btnSave").disabled = true;
+  const old = S.editing ? S.parts.get(S.editing) : null;
+  let photo = old?.photo || null, locPhoto = old?.locPhoto || null;
+  try{ photo = (await upload($("e_photo"))) || photo; locPhoto = (await upload($("e_locPhoto"))) || locPhoto; }
+  catch(x){ err.textContent=t("errUpload"); err.hidden=false; $("btnSave").disabled=false; return; }
+  const body = { partNo, area, equipment, task:$("e_task").value, nameAr:g("nameAr"), nameEn:g("nameEn"), locAr:g("locAr"), locEn:g("locEn"),
+    stepsAr:lines($("e_stepsAr").value), stepsEn:lines($("e_stepsEn").value), acceptAr:g("acceptAr"), acceptEn:g("acceptEn"),
+    safetyAr:g("safetyAr"), safetyEn:g("safetyEn"), tools:lines($("e_tools").value), freq:g("freq"), mins:g("mins")?Number(g("mins")):null,
+    photo, locPhoto, sample:false, updatedAt:new Date().toISOString() };
+  const id = docId(partNo);
+  try{
+    await S.db.doc("parts/"+id).set(body);
+    if(S.editing && S.editing!==id) await S.db.doc("parts/"+S.editing).delete();
+    $("dlgEdit").close(); toast(t("saved")); openPart(id);
+  }catch(x){ err.textContent=t("errSave"); err.hidden=false; $("btnSave").disabled=false; }
+});
+$("btnDelete").addEventListener("click", async () => {
+  if(!S.delArmed){ S.delArmed=true; $("btnDelete").textContent=t("confirmDelete"); return; }
+  try{ await S.db.doc("parts/"+S.editing).delete(); $("dlgEdit").close(); toast(t("deleted")); goList(); }
+  catch(x){ $("editErr").textContent=t("errSave"); $("editErr").hidden=false; }
+});
+$("btnAdd").onclick = () => openEdit(null);
+
+/* import */
+$("csvHeader").textContent = CSV_COLS.join(",");
+$("btnCopyHeader").onclick = async () => { try{ await navigator.clipboard.writeText(CSV_COLS.join(",")); toast(t("copied")); }catch(e){ const r=document.createRange(); r.selectNodeContents($("csvHeader")); const s=getSelection(); s.removeAllRanges(); s.addRange(r);} };
+$("btnImport").onclick = () => { $("importStatus").textContent=""; $("dlgImport").showModal(); };
+$("csvFile").addEventListener("change", async e => { const f=e.target.files[0]; if(f) $("csvText").value = await f.text(); });
+function parseCSV(text){
+  const rows=[]; let row=[], cell="", q=false;
+  text = text.replace(/^﻿/,"");
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cell+='"';i++;} else q=false; } else cell+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(cell); cell=""; }
+    else if(c==='\n' || c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=""; }
+    else cell+=c;
+  }
+  if(cell || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+$("btnRunImport").onclick = async () => {
+  const st=$("importStatus"), rows=parseCSV($("csvText").value);
+  if(rows.length<2){ st.textContent=t("importBad"); return; }
+  const head = rows[0].map(h=>h.trim()); const ix = k => head.indexOf(k);
+  if(ix("partNo")<0||ix("area")<0||ix("equipment")<0){ st.textContent=t("importBad"); return; }
+  $("btnRunImport").disabled=true; let n=0, fail=0;
+  for(const r of rows.slice(1)){
+    const g = k => ix(k)>=0 ? String(r[ix(k)]||"").trim() : "";
+    const partNo=g("partNo"); if(!partNo||!docId(partNo)){fail++;continue;}
+    const id=docId(partNo), old=S.parts.get(id);
+    const split = (s,ch) => s.split(ch).map(x=>x.trim()).filter(Boolean);
+    const task = TASKS[g("task").toLowerCase()] ? g("task").toLowerCase() : (old?.task||"inspect");
+    const body = { partNo, area:g("area"), equipment:g("equipment"), task, nameAr:g("nameAr"), nameEn:g("nameEn"), locAr:g("locAr"), locEn:g("locEn"),
+      stepsAr:split(g("stepsAr"),"|"), stepsEn:split(g("stepsEn"),"|"), acceptAr:g("acceptAr"), acceptEn:g("acceptEn"), safetyAr:g("safetyAr"), safetyEn:g("safetyEn"),
+      tools:split(g("tools"),";"), freq:g("freq"), mins:g("mins")?Number(g("mins"))||null:null, photo:old?.photo||null, locPhoto:old?.locPhoto||null, sample:false, updatedAt:new Date().toISOString() };
+    try{ await S.db.doc("parts/"+id).set(body); n++; }catch(x){ fail++; if(x && x.code==="quota_exceeded") break; }
+    st.textContent = `${t("importing")}… ${n}/${rows.length-1}`;
+  }
+  st.textContent = `${t("importDone")} ${n}` + (fail?` · ✕ ${fail}`:"");
+  $("btnRunImport").disabled=false;
+};
+
+/* reports */
+function openReport(p){ S.reporting=p; $("reportFor").innerHTML=`<span class="tag">${esc(p.partNo)}</span>`; $("r_text").value=""; $("reportErr").hidden=true; $("dlgReport").showModal(); }
+$("fReport").addEventListener("submit", async e => {
+  e.preventDefault();
+  const txt=$("r_text").value.trim(); if(!txt) return;
+  if(!S.uid){ $("reportErr").textContent=t("errReport"); $("reportErr").hidden=false; return; }
+  const ref = S.db.doc("reports/"+S.uid);
+  try{
+    const cur = await ref.get(); const items = cur.exists ? [...(cur.data().items||[])] : [];
+    items.push({ id:Math.random().toString(36).slice(2,10), partId:docId(S.reporting.partNo), partNo:S.reporting.partNo, kind:$("r_kind").value, text:txt.slice(0,1000), at:new Date().toISOString() });
+    await ref.set({ items: items.slice(-50) });
+    $("dlgReport").close(); toast(t("sent"));
+  }catch(x){ $("reportErr").textContent=t("errReport"); $("reportErr").hidden=false; }
+});
+async function renderReports(){
+  const body=$("reportsBody");
+  if(!S.reports.length){ body.innerHTML=`<p class="muted">${esc(t("noReports"))}</p>`; return; }
+  const ids=[...new Set(S.reports.map(r=>r.uid))]; let profs={};
+  try{ profs = S.user && S.user.profiles ? await S.user.profiles(ids) : {}; }catch(e){}
+  body.innerHTML = S.reports.map((r,i)=>`<div class="rep">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" class="tag" data-open="${esc(r.partId)}" style="border:0;cursor:pointer">${esc(r.partNo)}</button><strong>${esc((KINDS[r.kind]||KINDS.other)[ui()])}</strong><span class="small muted" style="margin-inline-start:auto">${esc(new Date(r.at).toLocaleString(ui()==="ar"?"ar-SA-u-nu-latn":"en-GB"))}</span></div>
+    <p style="margin:0">${esc(r.text)}</p>
+    <div style="display:flex;gap:8px;align-items:center"><span class="small muted" data-name="${esc(r.uid)}" style="margin-inline-end:auto"></span><button class="btn small" type="button" data-res="${i}">${esc(t("resolve"))}</button></div>
+  </div>`).join("");
+  body.querySelectorAll("[data-name]").forEach(el=>{ const pr=profs[el.dataset.name]; el.textContent = (pr && pr.name) || "—"; });
+  body.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>{ $("dlgReports").close(); openPart(b.dataset.open); });
+  body.querySelectorAll("[data-res]").forEach(b=>b.onclick=async()=>{
+    const r=S.reports[+b.dataset.res]; b.disabled=true;
+    try{ const ref=S.db.doc("reports/"+r.uid); const cur=await ref.get(); const items=(cur.exists?cur.data().items||[]:[]).filter(x=>x.id!==r.id); await ref.set({items}); }
+    catch(x){ b.disabled=false; toast(t("errSave")); }
+  });
+}
+$("btnReports").onclick = () => { renderReports(); $("dlgReports").showModal(); };
+
+/* ---------- boot ---------- */
+S.lang = store.get("pa.lang") || "ar";
+S.state = "loading"; $("status").textContent = t("loading");
+applyLang();
+$("status").textContent = T.loading[ui()];
+
+(async () => {
+  const c = window.claude;
+  if(!c || !c.use){ $("status").textContent = t("signedOut"); return; }
+  const [db, user] = await Promise.all([c.use("db"), c.use("user")]);
+  S.db = db; S.user = user;
+  if(!db){ $("status").textContent = t("signedOut"); return; }
+  try{ S.uid = user ? await user.id() : null; }catch(e){}
+  try{ S.canEdit = user ? !!(await user.canEdit()) : false; }catch(e){}
+  if(S.canEdit){
+    $("btnAdd").hidden=false; $("btnImport").hidden=false; $("btnReports").hidden=false;
+    c.use("assets").then(a=>{ S.assets=a; });
+    db.collection("reports").onSnapshot(snap=>{
+      const all=[]; snap.docs.forEach(d=>(d.data().items||[]).forEach(it=>all.push({...it, uid:d.id})));
+      all.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+      S.reports=all; $("repCount").textContent=all.length; if($("dlgReports").open) renderReports();
+    }, ()=>{});
+  }
+  const slow = setTimeout(()=>{ if(S.state!=="ready") $("status").textContent=t("slow"); }, 10000);
+  db.collection("parts").onSnapshot(snap=>{
+    const m=new Map(); snap.docs.forEach(d=>{ const v=d.data(); if(v && v.partNo) m.set(d.id, v); });
+    S.parts=m;
+    if(!snap.metadata.fromCache || m.size){ S.state="ready"; clearTimeout(slow); $("status").textContent=""; }
+    render();
+  }, e=>{ clearTimeout(slow); S.state="ready"; $("status").textContent=t("slow"); render(); });
+})();
+})();
+</script>
