@@ -27,6 +27,8 @@ SFX = {
     "right":         ("soft pleasant two-note confirmation chime for a training video, short" + CLEAN, 0.8),
     "drip":          ("single water droplet falling onto a metal plate, small splash" + CLEAN, 0.8),
     "creak":         ("tight steel bolt slowly turning loose, short metallic creak and grind" + CLEAN, 1.2),
+    "snap":          ("high-strength steel bolt snapping in a tensile test machine, sharp loud metallic crack bang with short ring" + CLEAN, 1.2),
+    "strain":        ("steel bar under heavy tension in a hydraulic test machine, low metallic groan and stretching creak, rising" + CLEAN, 4.0),
     "line_ambience": ("bottle filling production line ambience, conveyor belt running, plastic bottles gently clattering, steady machine hum, no voices, no music", 20.0),
     "factory_bed":   ("quiet industrial maintenance workshop room tone, distant machinery hum, very soft and steady, no voices, no music", 20.0),
 }

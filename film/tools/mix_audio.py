@@ -85,7 +85,7 @@ def looped(a, n, xf=int(0.5 * SR)):
 def make(name, dur):
     a = sample(name)
     if a is None: return FX.get(name, FX['pop'])(dur=dur)
-    if name in LOOPS or name in ("slide", "thread"):
+    if name in LOOPS or name in ("slide", "thread", "strain"):
         n = int(max(0.2, dur) * SR)
         a = looped(a, n) if len(a) < n else a[:n].copy()
         a *= env(len(a), 0.3 if name in LOOPS else 0.02, 0.8 if name in LOOPS else 0.15)
